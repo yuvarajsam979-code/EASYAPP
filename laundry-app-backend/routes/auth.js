@@ -1,10 +1,12 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const DeliveryPartner = require('../models/DeliveryPartner');
 const LaundryPartner = require('../models/LaundryPartner');
 const auth = require('../middleware/auth');
+const { generateOTP, sendOTP } = require('../utils/smsService');
 
 const router = express.Router();
 
@@ -169,7 +171,13 @@ router.get('/profile', auth, async (req, res) => {
 // Update User Profile
 router.put('/profile', auth, [
   body('name').optional().trim().isLength({ min: 2 }).withMessage('Name must be at least 2 characters'),
-  body('phone').optional().isMobilePhone().withMessage('Valid phone number required')
+  body('phone').optional().isMobilePhone().withMessage('Valid phone number required'),
+  body('profileImage').optional().isURL().withMessage('Valid image URL required'),
+  body('preferences.preferredPickupTime').optional().isIn(['morning', 'afternoon', 'evening', 'any']).withMessage('Invalid pickup time'),
+  body('preferences.specialInstructions').optional().trim().isLength({ max: 500 }).withMessage('Instructions too long'),
+  body('preferences.notificationSettings.email').optional().isBoolean().withMessage('Must be boolean'),
+  body('preferences.notificationSettings.sms').optional().isBoolean().withMessage('Must be boolean'),
+  body('preferences.notificationSettings.push').optional().isBoolean().withMessage('Must be boolean')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -178,13 +186,33 @@ router.put('/profile', auth, [
     }
 
     const updates = {};
-    const allowedFields = ['name', 'phone', 'profileImage', 'preferences'];
+    const allowedFields = ['name', 'phone', 'profileImage'];
     
+    // Handle basic fields
     allowedFields.forEach(field => {
       if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
     });
+
+    // Handle preferences separately to merge nested objects
+    if (req.body.preferences) {
+      const user = await User.findById(req.user.id);
+      if (user) {
+        updates.preferences = {
+          ...user.preferences,
+          ...req.body.preferences
+        };
+        
+        // Merge notification settings if provided
+        if (req.body.preferences.notificationSettings) {
+          updates.preferences.notificationSettings = {
+            ...user.preferences.notificationSettings,
+            ...req.body.preferences.notificationSettings
+          };
+        }
+      }
+    }
 
     let user;
     
@@ -204,7 +232,20 @@ router.put('/profile', auth, [
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.json({ message: 'Profile updated successfully', user });
+    res.json({ 
+      message: 'Profile updated successfully', 
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        profileImage: user.profileImage,
+        preferences: user.preferences,
+        loyaltyPoints: user.loyaltyPoints,
+        wallet: user.wallet,
+        subscription: user.subscription
+      }
+    });
   } catch (error) {
     console.error('Update profile error:', error);
     res.status(500).json({ error: 'Failed to update profile' });
@@ -302,5 +343,159 @@ router.post('/logout', auth, (req, res) => {
   res.json({ message: 'Logged out successfully' });
 });
 
-module.exports = router;
+// Send OTP for phone login
+router.post('/send-otp', [
+  body('phone').isMobilePhone().withMessage('Valid phone number required')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
 
+    const { phone } = req.body;
+
+    // Find or create user
+    let user = await User.findOne({ phone });
+    
+    // If user doesn't exist, create a temporary user
+    if (!user) {
+      // Generate a random email and password for temporary user
+      const tempEmail = `${phone}@temp.laundrymate.com`;
+      const tempPassword = Math.random().toString(36).slice(-8);
+      
+      user = new User({
+        name: 'User', // Will be updated after verification
+        email: tempEmail,
+        phone: phone,
+        password: tempPassword,
+        isVerified: false
+      });
+    }
+
+    // Generate OTP
+    const otp = generateOTP();
+    
+    // Hash OTP before storing
+    const salt = await bcrypt.genSalt(10);
+    const hashedOTP = await bcrypt.hash(otp, salt);
+    
+    // Store OTP with expiration (5 minutes)
+    user.otp = {
+      code: hashedOTP,
+      expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 minutes
+      attempts: 0
+    };
+    
+    await user.save();
+
+    // Send OTP via SMS
+    await sendOTP(phone, otp);
+
+    res.json({
+      success: true,
+      message: 'OTP sent successfully',
+      // In development, include OTP in response for testing
+      ...(process.env.NODE_ENV !== 'production' && { otp: otp })
+    });
+
+  } catch (error) {
+    console.error('Send OTP error:', error);
+    res.status(500).json({ error: 'Failed to send OTP' });
+  }
+});
+
+// Verify OTP and login
+router.post('/verify-otp', [
+  body('phone').isMobilePhone().withMessage('Valid phone number required'),
+  body('otp').isLength({ min: 4, max: 4 }).isNumeric().withMessage('Valid 4-digit OTP required')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+
+    const { phone, otp, name } = req.body;
+
+    // Find user with OTP
+    const user = await User.findOne({ phone }).select('+otp.code');
+    
+    if (!user || !user.otp || !user.otp.code) {
+      return res.status(400).json({ error: 'No OTP found. Please request a new OTP.' });
+    }
+
+    // Check if OTP is expired
+    if (new Date() > user.otp.expiresAt) {
+      // Clear expired OTP
+      user.otp = { code: null, expiresAt: null, attempts: 0 };
+      await user.save();
+      return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
+    }
+
+    // Check max attempts
+    if (user.otp.attempts >= 3) {
+      // Clear OTP after max attempts
+      user.otp = { code: null, expiresAt: null, attempts: 0 };
+      await user.save();
+      return res.status(400).json({ error: 'Too many failed attempts. Please request a new OTP.' });
+    }
+
+    // Verify OTP
+    const isMatch = await bcrypt.compare(otp, user.otp.code);
+    
+    if (!isMatch) {
+      // Increment attempts
+      user.otp.attempts += 1;
+      await user.save();
+      return res.status(400).json({ 
+        error: 'Invalid OTP',
+        attemptsRemaining: 3 - user.otp.attempts
+      });
+    }
+
+    // OTP verified successfully
+    // Update user if name provided (for new users)
+    if (name && user.name === 'User') {
+      user.name = name;
+    }
+    
+    // Mark user as verified
+    user.isVerified = true;
+    
+    // Clear OTP
+    user.otp = { code: null, expiresAt: null, attempts: 0 };
+    
+    // Update last login
+    user.lastLogin = new Date();
+    
+    await user.save();
+
+    // Generate token
+    const token = jwt.sign(
+      { id: user._id, type: 'user' },
+      process.env.JWT_SECRET || 'your-secret-key',
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      success: true,
+      message: 'Login successful',
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        loyaltyPoints: user.loyaltyPoints,
+        isVerified: user.isVerified
+      }
+    });
+
+  } catch (error) {
+    console.error('Verify OTP error:', error);
+    res.status(500).json({ error: 'Failed to verify OTP' });
+  }
+});
+
+module.exports = router;

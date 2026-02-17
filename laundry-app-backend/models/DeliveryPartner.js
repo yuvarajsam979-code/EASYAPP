@@ -224,8 +224,7 @@ deliveryPartnerSchema.methods.updateRating = function(newRating) {
 };
 
 // Index for efficient queries
-deliveryPartnerSchema.index({ email: 1 });
-deliveryPartnerSchema.index({ phone: 1 });
+// Note: email and phone are already indexed due to unique: true
 deliveryPartnerSchema.index({ 'serviceArea.pincode': 1 });
 deliveryPartnerSchema.index({ isAvailable: 1, isActive: 1, isVerified: 1 });
 deliveryPartnerSchema.index({ rating: -1 });

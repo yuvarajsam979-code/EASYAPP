@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>LaundryMate - Premium Laundry Service</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-50: #eef2ff; --primary-100: #e0e7ff; --primary-200: #c7d2fe;
+            --primary-300: #a5b4fc; --primary-400: #818cf8; --primary-500: #667eea;
+            --primary-600: #5a67d8; --primary-700: #4c51bf; --primary-800: #434190;
+            --primary-900: #3730a3;
+            --secondary-500: #764ba2; --secondary-600: #6b4190;
+            --accent-500: #f093fb;
+            --success-50: #f0fdf4; --success-100: #dcfce7; --success-500: #22c55e; --success-600: #16a34a;
+            --warning-50: #fffbeb; --warning-100: #fef3c7; --warning-500: #f59e0b; --warning-600: #d97706;
+            --error-50: #fef2f2; --error-100: #fee2e2; --error-500: #ef4444; --error-600: #dc2626;
+            --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+            --gray-400: #9ca3af; --gray-500: #6b7280; --gray-600: #4b5563; --gray-700: #374151;
+            --gray-800: #1f2937; --gray-900: #111827;
+            --bg-primary: #ffffff; --bg-secondary: #f8fafc; --bg-tertiary: #f1f5f9;
+            --text-primary: #111827; --text-secondary: #4b5563; --text-tertiary: #9ca3af;
+            --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+            --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+            --space-12: 3rem; --space-16: 4rem;
+            --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+            --radius-xl: 1rem; --radius-2xl: 1.5rem; --radius-3xl: 2rem; --radius-full: 9999px;
+            --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+            --shadow-2xl: 0 25px 50px -12px rgba(0,0,0,0.25);
+            --transition-fast: 150ms cubic-bezier(0.4,0,0.2,1);
+            --transition-base: 200ms cubic-bezier(0.4,0,0.2,1);
+            --transition-slow: 300ms cubic-bezier(0.4,0,0.2,1);
+            --z-base: 0; --z-dropdown: 100; --z-sticky: 200; --z-fixed: 300;
+            --z-modal: 500; --z-toast: 800;
+            --app-max-width: 480px; --bottom-nav-height: 72px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; color: var(--text-primary); line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        .app-container {
+            max-width: var(--app-max-width); margin: 0 auto; min-height: 100vh;
+            background: var(--bg-secondary); position: relative;
+            box-shadow: var(--shadow-2xl); overflow-x: hidden;
+        }
+
+        .screen {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-secondary); overflow-y: auto;
+            opacity: 0; visibility: hidden; transform: translateX(100%);
+            transition: transform var(--transition-slow), opacity var(--transition-slow), visibility var(--transition-slow);
+            z-index: var(--z-base);
+            padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+        }
+        .screen.active { opacity: 1; visibility: visible; transform: translateX(0); z-index: var(--z-fixed); }
+        .screen--no-nav { padding-bottom: 0; z-index: var(--z-modal); }
+        .screen__content { min-height: 100%; padding: var(--space-4); }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: var(--app-max-width);
+            height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--gray-200);
+            display: flex; justify-content: space-around; align-items: flex-start;
+            padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom));
+            z-index: var(--z-fixed);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+            padding: var(--space-2) var(--space-3); border: none; background: transparent;
+            color: var(--gray-400); font-size: 0.75rem; font-weight: 500;
+            cursor: pointer; transition: color var(--transition-fast); position: relative;
+        }
+        .nav-item::before {
+            content: ''; position: absolute; top: 0; left: 50%;
+            transform: translateX(-50%) scale(0); width: 40px; height: 4px;
+            background: var(--primary-500); border-radius: var(--radius-full);
+            transition: transform var(--transition-base);
+        }
+        .nav-item.active { color: var(--primary-500); }
+        .nav-item.active::before { transform: translateX(-50%) scale(1); }
+        .nav-item__icon { font-size: 1.25rem; transition: transform var(--transition-fast); }
+        .nav-item:active .nav-item__icon { transform: scale(0.9); }
+
+        .text-display { font-size: 2.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.025em; }
+        .text-heading-1 { font-size: 1.875rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; }
+        .text-heading-2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+        .text-heading-3 { font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+        .text-body { font-size: 1rem; font-weight: 400; line-height: 1.5; }
+        .text-body-sm { font-size: 0.875rem; font-weight: 400; line-height: 1.5; }
+        .text-caption { font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+        .text-center { text-align: center; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+            padding: var(--space-3) var(--space-6); font-family: inherit; font-size: 1rem;
+            font-weight: 600; border: none; border-radius: var(--radius-xl);
+            cursor: pointer; transition: all var(--transition-fast); position: relative; overflow: hidden;
+        }
+        .btn--primary {
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+            color: white; box-shadow: 0 4px 14px rgba(102,126,234,0.4);
+        }
+        .btn--primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.5); }
+        .btn--primary:active { transform: translateY(0) scale(0.98); }
+        .btn--secondary {
+            background: white; color: var(--primary-600); border: 2px solid var(--primary-200);
+        }
+        .btn--secondary:hover { background: var(--primary-50); border-color: var(--primary-400); }
+        .btn--ghost { background: transparent; color: var(--gray-600); }
+        .btn--ghost:hover { background: var(--gray-100); }
+        .btn--block { width: 100%; }
+        .btn--lg { padding: var(--space-4) var(--space-8); font-size: 1.125rem; }
+        .btn--sm { padding: var(--space-2) var(--space-4); font-size: 0.875rem; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        .btn--loading { color: transparent !important; pointer-events: none; }
+        .btn--loading::after {
+            content: ''; position: absolute; width: 20px; height: 20px;
+            border: 2px solid transparent; border-top-color: currentColor;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .card {
+            background: white; border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-md); overflow: hidden;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        .card--hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); }
+        .card__content { padding: var(--space-6); }
+        .card__header {
+            padding: var(--space-4) var(--space-6);
+            border-bottom: 1px solid var(--gray-100);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .service-card {
+            background: white; border-radius: var(--radius-2xl); padding: var(--space-6);
+            box-shadow: var(--shadow-md); cursor: pointer; transition: all var(--transition-fast);
+            border: 2px solid transparent; position: relative; overflow: hidden;
+        }
+        .service-card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102,126,234,0.1), transparent);
+            transition: left 0.5s;
+        }
+        .service-card:hover::before { left: 100%; }
+        .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-xl); border-color: var(--primary-200); }
+        .service-card.selected { border-color: var(--primary-500); background: var(--primary-50); }
+        .service-card__icon {
+            width: 60px; height: 60px; border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: white; margin-bottom: var(--space-4);
+        }
+        .service-card__title { font-size: 1.125rem; font-weight: 600; margin-bottom: var(--space-2); }
+        .service-card__price { font-size: 1.5rem; font-weight: 700; color: var(--primary-600); }
+
+        .form-group { margin-bottom: var(--space-5); }
+        .form-label {
+            display: block; font-size: 0.875rem; font-weight: 500;
+            color: var(--text-secondary); margin-bottom: var(--space-2);
+        }
+        .form-input {
+            width: 100%; padding: var(--space-4); font-size: 1rem;
+            border: 2px solid var(--gray-200); border-radius: var(--radius-xl);
+            background: white; transition: all var(--transition-fast);
+            font-family: inherit;
+        }
+        .form-input:focus {
+            outline: none; border-color: var(--primary-500);
+            box-shadow: 0 0 0 4px var(--primary-100);
+        }
+        .form-input::placeholder { color: var(--gray-400); }
+        .form-input--error { border-color: var(--error-500); }
+        .form-input--error:focus { box-shadow: 0 0 0 4px var(--error-100); }
+        .form-hint { font-size: 0.75rem; color: var(--gray-500); margin-top: var(--space-2); }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: var(--space-1);
+            padding: var(--space-1) var(--space-3); font-size: 0.75rem;
+            font-weight: 600; border-radius: var(--radius-full); text-transform: uppercase;
+        }
+        .badge--pending { background: var(--warning-100); color: var(--warning-600); }
+        .badge--confirmed { background: var(--primary-100); color: var(--primary-600); }
+        .badge--picked { background: var(--primary-100); color: var(--primary-600); }
+        .badge--washing { background: var(--primary-100); color: var(--primary-600); }
+        .badge--ready { background: var(--success-100); color: var(--success-600); }
+        .badge--delivered { background: var(--success-100); color: var(--success-600); }
+
+        .progress-steps {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: var(--space-8); position: relative;
+        }
+        .progress-steps::before {
+            content: ''; position: absolute; top: 15px; left: 0; right: 0;
+            height: 2px; background: var(--gray-200); z-index: 0;
+        }
+        .progress-bar {
+            position: absolute; top: 15px; left: 0; height: 2px;
+            background: linear-gradient(90deg, var(--primary-500), var(--secondary-500));
+            transition: width var(--transition-slow); z-index: 1;
+        }
+        .step {
+            display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+            position: relative; z-index: 2; background: var(--bg-secondary);
+            padding: 0 var(--space-2);
+        }
+        .step__number {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.875rem; font-weight: 600;
+            background: white; border: 2px solid var(--gray-300); color: var(--gray-500);
+            transition: all var(--transition-fast);
+        }
+        .step.active .step__number { background: var(--primary-500); border-color: var(--primary-500); color: white; }
+        .step.completed .step__number { background: var(--success-500); border-color: var(--success-500); color: white; }
+        .step__label { font-size: 0.75rem; font-weight: 500; color: var(--gray-500); }
+        .step.active .step__label { color: var(--primary-600); }
+
+        .toast-container {
+            position: fixed; top: var(--space-4); left: var(--space-4); right: var(--space-4);
+            z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--space-3);
+            pointer-events: none;
+        }
+        .toast {
+            background: white; border-radius: var(--radius-xl); padding: var(--space-4);
+            box-shadow: var(--shadow-xl); display: flex; align-items: center; gap: var(--space-3);
+            animation: slideDown var(--transition-slow); pointer-events: auto;
+        }
+        .toast--success { border-left: 4px solid var(--success-500); }
+        .toast--error { border-left: 4px solid var(--error-500); }
+        .toast--warning { border-left: 4px solid var(--warning-500); }
+        .toast__icon { font-size: 1.25rem; }
+        .toast--success .toast__icon { color: var(--success-500); }
+        .toast--error .toast__icon { color: var(--error-500); }
+        .toast__content { flex: 1; }
+        .toast__title { font-weight: 600; font-size: 0.875rem; }
+        .toast__message { font-size: 0.875rem; color: var(--text-secondary); }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+            background-size: 200% 100%; animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-lg);
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .skeleton-text { height: 1rem; margin-bottom: var(--space-2); }
+        .skeleton-title { height: 1.5rem; width: 60%; margin-bottom: var(--space-3); }
+        .skeleton-card { height: 120px; margin-bottom: var(--space-4); }
+
+        .timeline { position: relative; padding-left: var(--space-8); }
+        .timeline::before {
+            content: ''; position: absolute; left: 15px; top: 0; bottom: 0;
+            width: 2px; background: var(--gray-200);
+        }
+        .timeline-item {
+            position: relative; padding-bottom: var(--space-6);
+            opacity: 0.5; transition: opacity var(--transition-fast);
+        }
+        .timeline-item.active { opacity: 1; }
+        .timeline-item.completed { opacity: 1; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -33px; top: 4px;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: var(--gray-300); border: 2px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+        .timeline-item.active::before { background: var(--primary-500); }
+        .timeline-item.completed::before { background: var(--success-500); }
+        .timeline-item__time { font-size: 0.75rem; color: var(--gray-500); margin-bottom: var(--space-1); }
+        .timeline-item__title { font-weight: 600; margin-bottom: var(--space-1); }
+        .timeline-item__desc { font-size: 0.875rem; color: var(--text-secondary); }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--secondary-500) 100%);
+            margin: calc(-1 * var(--space-4)); margin-bottom: var(--space-6);
+            padding: var(--space-12) var(--space-6) var(--space-8);
+            color: white; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        .hero__content { position: relative; z-index: 1; }
+        .hero__title { font-size: 2rem; font-weight: 800; margin-bottom: var(--space-3); }
+        .hero__subtitle { font-size: 1rem; opacity: 0.9; margin-bottom: var(--space-6); }
+
+        .quick-actions {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        .quick-action {
+            background: white; border-radius: var(--radius-xl); padding: var(--space-5);
+            box-shadow: var(--shadow-md); display: flex; flex-direction: column;
+            align-items: center; gap: var(--space-3); cursor: pointer;
+            transition: all var(--transition-fast); border: 2px solid transparent;
+        }
+        .quick-action:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .quick-action__icon {
+            width: 48px; height: 48px; border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.25rem;
+        }
+        .quick-action__label { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        .stat-box {
+            background: white; border-radius: var(--radius-xl); padding: var(--space-5);
+            box-shadow: var(--shadow-md); text-align: center;
+        }
+        .stat-box__value {
+            font-size: 1.875rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-box__label { font-size: 0.875rem; color: var(--text-secondary); margin-top: var(--space-1); }
+
+        .order-card {
+            background: white; border-radius: var(--radius-xl); padding: var(--space-5);
+            box-shadow: var(--shadow-md); margin-bottom: var(--space-4);
+            transition: all var(--transition-fast);
+        }
+        .order-card:hover { box-shadow: var(--shadow-lg); }
+        .order-card__header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+        .order-card__id { font-weight: 600; color: var(--text-primary); }
+        .order-card__body {
+            display: flex; align-items: center; gap: var(--space-4);
+            padding-top: var(--space-4); border-top: 1px solid var(--gray-100);
+        }
+        .order-card__icon {
+            width: 48px; height: 48px; border-radius: var(--radius-lg);
+            background: var(--primary-50); display: flex; align-items: center; justify-content: center;
+            color: var(--primary-600); font-size: 1.25rem;
+        }
+        .order-card__info { flex: 1; }
+        .order-card__service { font-weight: 600; margin-bottom: var(--space-1); }
+        .order-card__meta { font-size: 0.875rem; color: var(--text-secondary); }
+
+        .otp-inputs { display: flex; gap: var(--space-3); justify-content: center; margin: var(--space-6) 0; }
+        .otp-input {
+            width: 56px; height: 64px; text-align: center; font-size: 1.5rem; font-weight: 700;
+            border: 2px solid var(--gray-200); border-radius: var(--radius-lg);
+            transition: all var(--transition-fast);
+        }
+        .otp-input:focus { border-color: var(--primary-500); box-shadow: 0 0 0 4px var(--primary-100); outline: none; }
+
+        .success-animation {
+            width: 120px; height: 120px; margin: 0 auto var(--space-6);
+            position: relative;
+        }
+        .success-circle {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: linear-gradient(135deg, var(--success-500), var(--success-600));
+            display: flex; align-items: center; justify-content: center;
+            animation: scaleIn 0.5s ease-out;
+        }
+        @keyframes scaleIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-check {
+            color: white; font-size: 3rem; animation: checkmark 0.5s ease-out 0.3s both;
+        }
+        @keyframes checkmark {
+            0% { transform: scale(0) rotate(-45deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        .confetti {
+            position: fixed; width: 10px; height: 10px; pointer-events: none; z-index: 9999;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .mt-1 { margin-top: var(--space-1); } .mt-2 { margin-top: var(--space-2); }
+        .mt-3 { margin-top: var(--space-3); } .mt-4 { margin-top: var(--space-4); }
+        .mt-6 { margin-top: var(--space-6); } .mt-8 { margin-top: var(--space-8); }
+        .mb-1 { margin-bottom: var(--space-1); } .mb-2 { margin-bottom: var(--space-2); }
+        .mb-3 { margin-bottom: var(--space-3); } .mb-4 { margin-bottom: var(--space-4); }
+        .mb-6 { margin-bottom: var(--space-6); } .mb-8 { margin-bottom: var(--space-8); }
+        .flex { display: flex; } .flex-col { flex-direction: column; }
+        .items-center { align-items: center; } .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: var(--space-2); } .gap-3 { gap: var(--space-3); }
+        .gap-4 { gap: var(--space-4); }
+        .w-full { width: 100%; }
+        .hidden { display: none !important; }
+
+        .screen-header {
+            display: flex; align-items: center; gap: var(--space-3);
+            margin-bottom: var(--space-6); padding-top: env(safe-area-inset-top);
+        }
+        .screen-header__back {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--gray-100); border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background var(--transition-fast);
+        }
+        .screen-header__back:hover { background: var(--gray-200); }
+        .screen-header__title { font-size: 1.25rem; font-weight: 700; }
+
+        .price-summary {
+            background: var(--gray-50); border-radius: var(--radius-xl);
+            padding: var(--space-5); margin-top: var(--space-6);
+        }
+        .price-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: var(--space-3); font-size: 0.875rem;
+        }
+        .price-row:last-child { margin-bottom: 0; }
+        .price-row--total {
+            border-top: 2px solid var(--gray-200); padding-top: var(--space-3);
+            margin-top: var(--space-3); font-size: 1.125rem; font-weight: 700;
+            color: var(--primary-600);
+        }
+
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th, .admin-table td {
+            padding: var(--space-3) var(--space-4); text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .admin-table th { font-weight: 600; color: var(--text-secondary); font-size: 0.875rem; }
+        .admin-table td { font-size: 0.875rem; }
+        .admin-table tr:hover { background: var(--gray-50); }
+
+        .filter-tabs {
+            display: flex; gap: var(--space-2); margin-bottom: var(--space-6);
+            overflow-x: auto; padding-bottom: var(--space-2);
+        }
+        .filter-tab {
+            padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+            font-size: 0.875rem; font-weight: 500; white-space: nowrap;
+            background: var(--gray-100); color: var(--text-secondary);
+            border: none; cursor: pointer; transition: all var(--transition-fast);
+        }
+        .filter-tab.active { background: var(--primary-500); color: white; }
+        .filter-tab:hover:not(.active) { background: var(--gray-200); }
+
+        .pull-refresh {
+            position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; border-radius: 50%;
+            background: white; box-shadow: var(--shadow-lg);
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.3s ease;
+        }
+        .pull-refresh.visible { transform: translateX(-50%) translateY(70px); }
+        .pull-refresh i { color: var(--primary-500); animation: none; }
+        .pull-refresh.loading i { animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- SCREEN: Welcome/Login -->
+        <div class="screen screen--no-nav active" id="screen-welcome">
+            <div class="screen__content" style="display: flex; flex-direction: column; justify-content: center; min-height: 100vh;">
+                <div class="text-center mb-8">
+                    <div style="width: 100px; height: 100px; margin: 0 auto 2rem; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 2rem; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🧺</div>
+                    <h1 class="text-display mb-3">LaundryMate</h1>
+                    <p class="text-body" style="color: var(--text-secondary);">Premium laundry service at your doorstep</p>
+                </div>
+                
+                <div class="mb-8">
+                    <button class="btn btn--primary btn--block btn--lg mb-4" onclick="showScreen('screen-home')">
+                        <i class="fas fa-home"></i> Enter as Guest
+                    </button>
+                    <button class="btn btn--secondary btn--block btn--lg" onclick="showScreen('screen-login')">
+                        <i class="fas fa-user"></i> Login / Sign Up
+                    </button>
+                </div>
+                
+                <p class="text-body-sm text-center" style="color: var(--text-tertiary);">
+                    By continuing, you agree to our Terms of Service and Privacy Policy
+                </p>
+            </div>
+        </div>
+
+        <!-- SCREEN: Login/OTP -->
+        <div class="screen screen--no-nav" id="screen-login">
+            <div class="screen__content" style="display: flex; flex-direction: column; justify-content: center; min-height: 100vh;">
+                <button class="screen-header__back mb-6" onclick="showScreen('screen-welcome')" style="position: absolute; top: 1rem; left: 1rem;">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-heading-1 mb-3">Welcome Back</h2>
+                    <p class="text-body" style="color: var(--text-secondary);">Enter your phone number to continue</p>
+                </div>
+                
+                <div class="mb-6">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <div style="display: flex; gap: var(--space-2);">
+                            <select class="form-input" style="width: 100px; flex-shrink: 0;">
+                                <option value="+91">🇮🇳 +91</option>
+                                <option value="+1">🇺🇸 +1</option>
+                                <option value="+44">🇬🇧 +44</option>
+                            </select>
+                            <input type="tel" class="form-input" id="phoneInput" placeholder="9876543210" maxlength="10">
+                        </div>
+                        <p class="form-hint">We'll send you a verification code</p>
+                    </div>
+                    
+                    <button class="btn btn--primary btn--block btn--lg" onclick="sendOTP()">
+                        Continue
+                    </button>
+                </div>
+                
+                <p class="text-body-sm text-center" style="color: var(--text-tertiary);">
+                    Don't have an account? <a href="#" style="color: var(--primary-600);">Sign up</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- SCREEN: OTP Verification -->
+        <div class="screen screen--no-nav" id="screen-otp">
+            <div class="screen__content" style="display: flex; flex-direction: column; justify-content: center; min-height: 100vh;">
+                <button class="screen-header__back mb-6" onclick="showScreen('screen-login')" style="position: absolute; top: 1rem; left: 1rem;">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-heading-1 mb-3">Verify OTP</h2>
+                    <p class="text-body" style="color: var(--text-secondary);">Enter the 4-digit code sent to your phone</p>
+                </div>
+                
+                <div class="otp-inputs">
+                    <input type="text" class="otp-input" maxlength="1" onkeyup="moveToNext(this, 0)">
+                    <input type="text" class="otp-input" maxlength="1" onkeyup="moveToNext(this, 1)">
+                    <input type="text" class="otp-input" maxlength="1" onkeyup="moveToNext(this, 2)">
+                    <input type="text" class="otp-input" maxlength="1" onkeyup="moveToNext(this, 3)">
+                </div>
+                
+                <div class="text-center mb-6">
+                    <p class="text-body-sm" style="color: var(--text-secondary);">
+                        Didn't receive code? <a href="#" style="color: var(--primary-600);">Resend</a>
+                    </p>
+                </div>
+                
+                <button class="btn btn--primary btn--block btn--lg" onclick="verifyOTP()">
+                    Verify & Continue
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: Home -->
+        <div class="screen" id="screen-home">
+            <div class="screen__content">
+                <div class="hero">
+                    <div class="hero__content">
+                        <h1 class="hero__title">Good Morning! 👋</h1>
+                        <p class="hero__subtitle">Ready to get your laundry done?</p>
+                        <button class="btn btn--primary btn--lg" onclick="showScreen('screen-booking')">
+                            <i class="fas fa-plus"></i> Book Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="showScreen('screen-booking')">
+                        <div class="quick-action__icon"><i class="fas fa-tshirt"></i></div>
+                        <span class="quick-action__label">Wash & Fold</span>
+                    </div>
+                    <div class="quick-action" onclick="showScreen('screen-booking')">
+                        <div class="quick-action__icon"><i class="fas fa-shirt"></i></div>
+                        <span class="quick-action__label">Ironing</span>
+                    </div>
+                    <div class="quick-action" onclick="showScreen('screen-booking')">
+                        <div class="quick-action__icon"><i class="fas fa-spray-can"></i></div>
+                        <span class="quick-action__label">Dry Clean</span>
+                    </div>
+                    <div class="quick-action" onclick="showScreen('screen-booking')">
+                        <div class="quick-action__icon"><i class="fas fa-clock"></i></div>
+                        <span class="quick-action__label">Express</span>
+                    </div>
+                </div>
+
+                <h3 class="text-heading-3 mb-4">Recent Orders</h3>
+                
+                <div id="recentOrdersList">
+                    <div class="order-card" onclick="showScreen('screen-tracking')">
+                        <div class="order-card__header">
+                            <span class="order-card__id">#ORD-2024-001</span>
+                            <span class="badge badge--washing">Washing</span>
+                        </div>
+                        <div class="order-card__body">
+                            <div class="order-card__icon"><i class="fas fa-tshirt"></i></div>
+                            <div class="order-card__info">
+                                <div class="order-card__service">Wash & Fold</div>
+                                <div class="order-card__meta">5 kg • Pickup today</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-card" onclick="showScreen('screen-tracking')">
+                        <div class="order-card__header">
+                            <span class="order-card__id">#ORD-2024-002</span>
+                            <span class="badge badge--delivered">Delivered</span>
+                        </div>
+                        <div class="order-card__body">
+                            <div class="order-card__icon"><i class="fas fa-spray-can"></i></div>
+                            <div class="order-card__info">
+                                <div class="order-card__service">Dry Cleaning</div>
+                                <div class="order-card__meta">2 items • Delivered yesterday</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: Booking Form -->
+        <div class="screen" id="screen-booking">
+            <div class="screen__content">
+                <div class="screen-header">
+                    <button class="screen-header__back" onclick="showScreen('screen-home')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="screen-header__title">Book Service</h2>
+                </div>
+
+                <div class="progress-steps">
+                    <div class="progress-bar" id="bookingProgress" style="width: 25%;"></div>
+                    <div class="step active" data-step="1">
+                        <div class="step__number">1</div>
+                        <span class="step__label">Service</span>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step__number">2</div>
+                        <span class="step__label">Details</span>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step__number">3</div>
+                        <span class="step__label">Schedule</span>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step__number">4</div>
+                        <span class="step__label">Confirm</span>
+                    </div>
+                </div>
+
+                <!-- Step 1: Service Selection -->
+                <div id="bookingStep1">
+                    <h3 class="text-heading-3 mb-4">Select Service</h3>
+                    <div style="display: grid; gap: var(--space-4);">
+                        <div class="service-card" onclick="selectService(this, 'wash_fold', 30)">
+                            <div class="service-card__icon"><i class="fas fa-tshirt"></i></div>
+                            <div class="service-card__title">Wash & Fold</div>
+                            <div class="service-card__price">₹30/kg</div>
+                            <p class="text-body-sm" style="color: var(--text-secondary); margin-top: var(--space-2);">Professional washing and folding</p>
+                        </div>
+                        
+                        <div class="service-card" onclick="selectService(this, 'ironing', 20)">
+                            <div class="service-card__icon"><i class="fas fa-shirt"></i></div>
+                            <div class="service-card__title">Ironing Only</div>
+                            <div class="service-card__price">₹20/kg</div>
+                            <p class="text-body-sm" style="color: var(--text-secondary); margin-top: var(--space-2);">Expert ironing service</p>
+                        </div>
+                        
+                        <div class="service-card" onclick="selectService(this, 'dry_clean', 50)">
+                            <div class="service-card__icon"><i class="fas fa-spray-can"></i></div>
+                            <div class="service-card__title">Dry Cleaning</div>
+                            <div class="service-card__price">₹50/item</div>
+                            <p class="text-body-sm" style="color: var(--text-secondary); margin-top: var(--space-2);">For delicate fabrics</p>
+                        </div>
+                        
+                        <div class="service-card" onclick="selectService(this, 'express', 40)">
+                            <div class="service-card__icon"><i class="fas fa-clock"></i></div>
+                            <div class="service-card__title">Express Service</div>
+                            <div class="service-card__price">₹40/kg</div>
+                            <p class="text-body-sm" style="color: var(--text-secondary); margin-top: var(--space-2);">Same-day delivery</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn--primary btn--block btn--lg mt-6" onclick="nextBookingStep(2)" id="step1Btn" disabled>
+                        Continue
+                    </button>
+                </div>
+
+                <!-- Step 2: Item Details -->
+                <div id="bookingStep2" class="hidden">
+                    <h3 class="text-heading-3 mb-4">Item Details</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Estimated Weight (kg)</label>
+                        <input type="number" class="form-input" id="weightInput" placeholder="e.g., 5" min="0.5" step="0.5" onchange="updatePrice()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Special Instructions (Optional)</label>
+                        <textarea class="form-input" id="instructionsInput" rows="3" placeholder="Any special care instructions..."></textarea>
+                    </div>
+                    
+                    <div class="flex gap-2 mt-6">
+                        <button class="btn btn--ghost flex-1" onclick="prevBookingStep(1)">Back</button>
+                        <button class="btn btn--primary flex-1" onclick="nextBookingStep(3)">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Schedule -->
+                <div id="bookingStep3" class="hidden">
+                    <h3 class="text-heading-3 mb-4">Schedule Pickup</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pickup Address</label>
+                        <input type="text" class="form-input mb-2" id="pickupAddress" placeholder="Street address">
+                        <input type="text" class="form-input" id="pickupPincode" placeholder="Pincode" maxlength="6">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pickup Date & Time</label>
+                        <input type="datetime-local" class="form-input" id="pickupDateTime">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Delivery Address (if different)</label>
+                        <input type="text" class="form-input" id="deliveryAddress" placeholder="Same as pickup">
+                    </div>
+                    
+                    <div class="flex gap-2 mt-6">
+                        <button class="btn btn--ghost flex-1" onclick="prevBookingStep(2)">Back</button>
+                        <button class="btn btn--primary flex-1" onclick="nextBookingStep(4)">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Confirm & Pay -->
+                <div id="bookingStep4" class="hidden">
+                    <h3 class="text-heading-3 mb-4">Order Summary</h3>
+                    
+                    <div class="price-summary">
+                        <div class="price-row">
+                            <span>Service</span>
+                            <span id="summaryService">-</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Weight</span>
+                            <span id="summaryWeight">-</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Base Price</span>
+                            <span id="summaryBasePrice">₹0</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Delivery Fee</span>
+                            <span>₹40</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Tax (18%)</span>
+                            <span id="summaryTax">₹0</span>
+                        </div>
+                        <div class="price-row price-row--total">
+                            <span>Total</span>
+                            <span id="summaryTotal">₹0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mt-6">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-input" id="paymentMethod">
+                            <option value="upi">UPI</option>
+                            <option value="card">Credit/Debit Card</option>
+                            <option value="cash">Cash on Delivery</option>
+                            <option value="wallet">Wallet</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex gap-2 mt-6">
+                        <button class="btn btn--ghost flex-1" onclick="prevBookingStep(3)">Back</button>
+                        <button class="btn btn--primary flex-1" onclick="placeOrder()" id="placeOrderBtn">
+                            Place Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: Order Tracking -->
+        <div class="screen" id="screen-tracking">
+            <div class="screen__content">
+                <div class="screen-header">
+                    <button class="screen-header__back" onclick="showScreen('screen-home')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="screen-header__title">Track Order</h2>
+                </div>
+
+                <div class="card mb-6">
+                    <div class="card__content">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-caption" style="color: var(--text-tertiary);">ORDER ID</p>
+                                <p class="text-heading-3">#ORD-2024-001</p>
+                            </div>
+                            <span class="badge badge--washing">Washing</span>
+                        </div>
+                        <div class="flex justify-between text-body-sm" style="color: var(--text-secondary);">
+                            <span>Wash & Fold • 5 kg</span>
+                            <span>Est. Delivery: Today, 6 PM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-heading-3 mb-4">Order Status</h3>
+                
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-item__time">9:00 AM</div>
+                        <div class="timeline-item__title">Order Placed</div>
+                        <div class="timeline-item__desc">Your order has been confirmed</div>
+                    </div>
+                    <div class="timeline-item completed">
+                        <div class="timeline-item__time">10:30 AM</div>
+                        <div class="timeline-item__title">Picked Up</div>
+                        <div class="timeline-item__desc">Partner collected your laundry</div>
+                    </div>
+                    <div class="timeline-item active">
+                        <div class="timeline-item__time">In Progress</div>
+                        <div class="timeline-item__title">Washing</div>
+                        <div class="timeline-item__desc">Your clothes are being washed</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item__time">Pending</div>
+                        <div class="timeline-item__title">Drying & Ironing</div>
+                        <div class="timeline-item__desc">Will start after washing</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item__time">Pending</div>
+                        <div class="timeline-item__title">Out for Delivery</div>
+                        <div class="timeline-item__desc">Will be delivered to your address</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-item__time">Pending</div>
+                        <div class="timeline-item__title">Delivered</div>
+                        <div class="timeline-item__desc">Order completed</div>
+                    </div>
+                </div>
+
+                <button class="btn btn--secondary btn--block mt-6" onclick="showScreen('screen-home')">
+                    <i class="fas fa-phone"></i> Contact Support
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN: Success -->
+        <div class="screen screen--no-nav" id="screen-success">
+            <div class="screen__content" style="display: flex; flex-direction: column; justify-content: center; min-height: 100vh;">
+                <div class="success-animation">
+                    <div class="success-circle">
+                        <i class="fas fa-check success-check"></i>
+                    </div>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-heading-1 mb-3">Order Placed!</h2>
+                    <p class="text-body" style="color: var(--text-secondary);">Your laundry order has been confirmed</p>
+                </div>
+                
+                <div class="card mb-6">
+                    <div class="card__content text-center">
+                        <p class="text-caption mb-2" style="color: var(--text-tertiary);">ORDER ID</p>
+                        <p class="text-heading-2 mb-4">#ORD-2024-003</p>
+                        <p class="text-body-sm" style="color: var(--text-secondary);">
+                            We'll pick up your laundry at the scheduled time
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button class="btn btn--secondary flex-1" onclick="showScreen('screen-home')">
+                        Home
+                    </button>
+                    <button class="btn btn--primary flex-1" onclick="showScreen('screen-tracking')">
+                        Track Order
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: Orders List (Admin) -->
+        <div class="screen" id="screen-orders">
+            <div class="screen__content">
+                <div class="screen-header">
+                    <h2 class="screen-header__title">My Orders</h2>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterOrders('all', this)">All</button>
+                    <button class="filter-tab" onclick="filterOrders('active', this)">Active</button>
+                    <button class="filter-tab" onclick="filterOrders('completed', this)">Completed</button>
+                </div>
+
+                <div id="ordersList">
+                    <div class="order-card" onclick="showScreen('screen-tracking')">
+                        <div class="order-card__header">
+                            <span class="order-card__id">#ORD-2024-001</span>
+                            <span class="badge badge--washing">Washing</span>
+                        </div>
+                        <div class="order-card__body">
+                            <div class="order-card__icon"><i class="fas fa-tshirt"></i></div>
+                            <div class="order-card__info">
+                                <div class="order-card__service">Wash & Fold</div>
+                                <div class="order-card__meta">5 kg • ₹190</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-card" onclick="showScreen('screen-tracking')">
+                        <div class="order-card__header">
+                            <span class="order-card__id">#ORD-2024-002</span>
+                            <span class="badge badge--delivered">Delivered</span>
+                        </div>
+                        <div class="order-card__body">
+                            <div class="order-card__icon"><i class="fas fa-spray-can"></i></div>
+                            <div class="order-card__info">
+                                <div class="order-card__service">Dry Cleaning</div>
+                                <div class="order-card__meta">2 items • ₹140</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-card" onclick="showScreen('screen-tracking')">
+                        <div class="order-card__header">
+                            <span class="order-card__id">#ORD-2024-003</span>
+                            <span class="badge badge--pending">Pending</span>
+                        </div>
+                        <div class="order-card__body">
+                            <div class="order-card__icon"><i class="fas fa-clock"></i></div>
+                            <div class="order-card__info">
+                                <div class="order-card__service">Express Service</div>
+                                <div class="order-card__meta">3 kg • ₹182</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: Profile -->
+        <div class="screen" id="screen-profile">
+            <div class="screen__content">
+                <div class="screen-header">
+                    <h2 class="screen-header__title">Profile</h2>
+                </div>
+
+                <div class="card mb-6">
+                    <div class="card__content text-center">
+                        <div style="width: 80px; height: 80px; margin: 0 auto var(--space-4); background: linear-gradient(135deg, var(--primary-500), var(--secondary-500)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: 700;">
+                            JD
+                        </div>
+                        <h3 class="text-heading-3">John Doe</h3>
+                        <p class="text-body-sm" style="color: var(--text-secondary);">john.doe@email.com</p>
+                        <p class="text-body-sm" style="color: var(--text-secondary);">+91 98765 43210</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid mb-6">
+                    <div class="stat-box">
+                        <div class="stat-box__value">12</div>
+                        <div class="stat-box__label">Total Orders</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-box__value">₹2,450</div>
+                        <div class="stat-box__label">Total Spent</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__content" style="padding: 0;">
+                        <div style="padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: var(--space-3); cursor: pointer;">
+                            <i class="fas fa-map-marker-alt" style="color: var(--primary-500);"></i>
+                            <span>Saved Addresses</span>
+                            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--gray-400);"></i>
+                        </div>
+                        <div style="padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: var(--space-3); cursor: pointer;">
+                            <i class="fas fa-credit-card" style="color: var(--primary-500);"></i>
+                            <span>Payment Methods</span>
+                            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--gray-400);"></i>
+                        </div>
+                        <div style="padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; gap: var(--space-3); cursor: pointer;">
+                            <i class="fas fa-bell" style="color: var(--primary-500);"></i>
+                            <span>Notifications</span>
+                            <i class="fas fa-chevron-right" style="margin-left: auto; color: var(--gray-400);"></i>
+                        </div>
+                        <div style="padding: var(--space-4) var(--space-6); display: flex; align-items: center; gap: var(--space-3); cursor: pointer; color: var(--error-500);">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" onclick="showScreen('screen-home', this)">
+                <i class="fas fa-home nav-item__icon"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('screen-orders', this)">
+                <i class="fas fa-shopping-bag nav-item__icon"></i>
+                <span>Orders</span>
+            </button>
+            <button class="nav-item" onclick="showScreen('screen-profile', this)">
+                <i class="fas fa-user nav-item__icon"></i>
+                <span>Profile</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:3000/api'; // Backend server running on port 3000
+        
+        // Global State
+        let currentScreen = 'screen-welcome';
+        let currentBookingStep = 1;
+        let selectedService = null;
+        let servicePrice = 0;
+        let orderWeight = 0;
+        let currentPhone = '';
+        let authToken = localStorage.getItem('authToken') || null;
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+        // Screen Navigation
+        function showScreen(screenId, navItem = null) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                currentScreen = screenId;
+            }
+            
+            // Update bottom nav
+            if (navItem) {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                navItem.classList.add('active');
+            }
+            
+            // Show/hide bottom nav based on screen
+            const bottomNav = document.getElementById('bottomNav');
+            if (screenId === 'screen-welcome' || screenId === 'screen-login' || 
+                screenId === 'screen-otp' || screenId === 'screen-success' ||
+                screenId === 'screen-booking' || screenId === 'screen-tracking') {
+                bottomNav.style.display = 'none';
+            } else {
+                bottomNav.style.display = 'flex';
+            }
+            
+            // Scroll to top
+            targetScreen.scrollTop = 0;
+        }
+
+        // OTP Functions
+        async function sendOTP() {
+            const phone = document.getElementById('phoneInput').value;
+            if (phone.length !== 10) {
+                showToast('Please enter a valid 10-digit phone number', 'error');
+                return;
+            }
+            
+            currentPhone = phone;
+            
+            // Show loading
+            const btn = document.querySelector('#screen-login .btn--primary');
+            const originalText = btn.textContent;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/send-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone: `+91${phone}` })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showToast('OTP sent successfully!', 'success');
+                    // In development, show OTP for testing
+                    if (data.otp) {
+                        console.log('Development OTP:', data.otp);
+                        showToast(`Dev OTP: ${data.otp}`, 'success');
+                    }
+                    showScreen('screen-otp');
+                } else {
+                    showToast(data.error || 'Failed to send OTP', 'error');
+                }
+            } catch (error) {
+                console.error('Send OTP error:', error);
+                showToast('Network error. Please try again.', 'error');
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function moveToNext(input, index) {
+            if (input.value && index < 3) {
+                document.querySelectorAll('.otp-input')[index + 1].focus();
+            }
+            // Auto-submit when all digits entered
+            if (index === 3 && input.value) {
+                setTimeout(verifyOTP, 300);
+            }
+        }
+
+        async function verifyOTP() {
+            const inputs = document.querySelectorAll('.otp-input');
+            let otp = '';
+            inputs.forEach(input => otp += input.value);
+            
+            if (otp.length !== 4) {
+                showToast('Please enter complete OTP', 'error');
+                return;
+            }
+            
+            // Show loading
+            const btn = document.querySelector('#screen-otp .btn--primary');
+            const originalText = btn.textContent;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        phone: `+91${currentPhone}`,
+                        otp: otp
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // Store auth data
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showToast('Login successful!', 'success');
+                    setTimeout(() => showScreen('screen-home'), 1000);
+                } else {
+                    showToast(data.error || 'Invalid OTP', 'error');
+                    // Clear inputs on error
+                    inputs.forEach(input => input.value = '');
+                    inputs[0].focus();
+                }
+            } catch (error) {
+                console.error('Verify OTP error:', error);
+                showToast('Network error. Please try again.', 'error');
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Booking Flow
+        function selectService(element, service, price) {
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedService = service;
+            servicePrice = price;
+            document.getElementById('step1Btn').disabled = false;
+        }
+
+        function nextBookingStep(step) {
+            // Validation
+            if (step === 2 && !selectedService) {
+                showToast('Please select a service', 'error');
+                return;
+            }
+            if (step === 3) {
+                const weight = document.getElementById('weightInput').value;
+                if (!weight || weight < 0.5) {
+                    showToast('Please enter valid weight', 'error');
+                    return;
+                }
+                orderWeight = parseFloat(weight);
+            }
+            if (step === 4) {
+                const address = document.getElementById('pickupAddress').value;
+                const pincode = document.getElementById('pickupPincode').value;
+                if (!address || pincode.length !== 6) {
+                    showToast('Please enter complete address', 'error');
+                    return;
+                }
+                updateOrderSummary();
+            }
+            
+            // Update UI
+            document.querySelectorAll('[id^="bookingStep"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`bookingStep${step}`).classList.remove('hidden');
+            
+            // Update progress
+            const progress = ((step - 1) / 3) * 100;
+            document.getElementById('bookingProgress').style.width = `${progress}%`;
+            
+            // Update steps
+            document.querySelectorAll('.step').forEach((s, i) => {
+                s.classList.remove('active', 'completed');
+                if (i < step - 1) s.classList.add('completed');
+                if (i === step - 1) s.classList.add('active');
+            });
+            
+            currentBookingStep = step;
+        }
+
+        function prevBookingStep(step) {
+            nextBookingStep(step);
+        }
+
+        function updatePrice() {
+            const weight = parseFloat(document.getElementById('weightInput').value) || 0;
+            orderWeight = weight;
+        }
+
+        function updateOrderSummary() {
+            const serviceNames = {
+                'wash_fold': 'Wash & Fold',
+                'ironing': 'Ironing Only',
+                'dry_clean': 'Dry Cleaning',
+                'express': 'Express Service'
+            };
+            
+            const basePrice = servicePrice * orderWeight;
+            const deliveryFee = 40;
+            const tax = (basePrice + deliveryFee) * 0.18;
+            const total = basePrice + deliveryFee + tax;
+            
+            document.getElementById('summaryService').textContent = serviceNames[selectedService];
+            document.getElementById('summaryWeight').textContent = `${orderWeight} kg`;
+            document.getElementById('summaryBasePrice').textContent = `₹${basePrice.toFixed(0)}`;
+            document.getElementById('summaryTax').textContent = `₹${tax.toFixed(0)}`;
+            document.getElementById('summaryTotal').textContent = `₹${total.toFixed(0)}`;
+        }
+
+        function placeOrder() {
+            const btn = document.getElementById('placeOrderBtn');
+            btn.classList.add('btn--loading');
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.classList.remove('btn--loading');
+                btn.disabled = false;
+                createConfetti();
+                showScreen('screen-success');
+            }, 2000);
+        }
+
+        // Toast Notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast--${type}`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle'
+            };
+            
+            toast.innerHTML = `
+                <i class="fas ${icons[type]} toast__icon"></i>
+                <div class="toast__content">
+                    <div class="toast__title">${type.charAt(0).toUpperCase() + type.slice(1)}</div>
+                    <div class="toast__message">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Confetti Animation
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#22c55e', '#f59e0b'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // Filter Orders
+        function filterOrders(filter, btn) {
+            document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // In a real app, this would filter the orders list
+            showToast(`Showing ${filter} orders`, 'success');
+        }
+
+        // Check if user is already logged in
+        function checkAuth() {
+            if (authToken && currentUser) {
+                // Auto-login if token exists
+                showScreen('screen-home');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            showScreen('screen-welcome');
+            showToast('Logged out successfully', 'success');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set minimum date for pickup
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('pickupDateTime').min = now.toISOString().slice(0, 16);
+            
+            // Check for existing auth
+            checkAuth();
+        });
+    </script>
+</body>
+</html>

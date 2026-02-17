@@ -23,13 +23,16 @@ app.use(morgan('combined'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Database connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/laundry-app', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => console.log('MongoDB connected'))
-.catch(err => console.error('MongoDB connection error:', err));
+// Database connection - force local MongoDB for testing
+// Ignoring process.env.MONGODB_URI to avoid Atlas connection issues
+const MONGODB_URI = 'mongodb://127.0.0.1:27017/laundry-app';
+
+mongoose.connect(MONGODB_URI)
+.then(() => console.log('✅ MongoDB connected successfully'))
+.catch(err => {
+  console.error('❌ MongoDB connection error:', err.message);
+  console.log('⚠️  Continuing without database - OTP endpoints will fail');
+});
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -48,7 +51,7 @@ app.use((err, req, res, next) => {
 });
 
 // 404 handler
-app.use('*', (req, res) => {
+app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 

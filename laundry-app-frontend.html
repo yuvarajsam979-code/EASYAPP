@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaundryMate - Modern Laundry Service</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-light: #7c8ff0;
+            --primary-dark: #5a6fd8;
+            --secondary: #764ba2;
+            --secondary-light: #8b5cb8;
+            --secondary-dark: #623a8c;
+            --accent: #f093fb;
+            --accent-light: #f2a4fc;
+            --accent-dark: #e67ef9;
+            --success: #4ade80;
+            --success-light: #68e693;
+            --success-dark: #3bc76d;
+            --warning: #fbbf24;
+            --warning-light: #fcd34d;
+            --warning-dark: #f59e0b;
+            --error: #ef4444;
+            --error-light: #f87171;
+            --error-dark: #dc2626;
+            --dark: #1f2937;
+            --dark-light: #374151;
+            --dark-lighter: #4b5563;
+            --light: #f8fafc;
+            --light-dark: #f1f5f9;
+            --light-darker: #e2e8f0;
+            --gray: #6b7280;
+            --gray-light: #9ca3af;
+            --gray-dark: #4b5563;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+            --border-dark: #d1d5db;
+            --shadow: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-light: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-dark: 0 20px 40px rgba(0,0,0,0.15);
+            --shadow-xl: 0 25px 50px rgba(0,0,0,0.25);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 10px;
+            --radius-lg: 20px;
+            --radius-xl: 30px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: var(--light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: var(--dark);
+            margin: 3px 0;
+            transition: var(--transition);
+        }
+
+        .nav-links.mobile-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            flex-direction: column;
+            padding: 2rem;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            color: white;
+            padding: 120px 0 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.05"/><circle cx="10" cy="50" r="0.3" fill="white" opacity="0.08"/><circle cx="90" cy="30" r="0.4" fill="white" opacity="0.06"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.15;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        /* Services Section */
+        .services {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .service-card:hover::before {
+            left: 100%;
+        }
+
+        .service-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-light);
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+        }
+
+        .service-card:hover .service-title {
+            color: var(--primary);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .service-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .service-description {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .service-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Booking Flow */
+        .booking-section {
+            padding: 80px 0;
+            background: var(--light);
+        }
+
+        .booking-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+        }
+
+        .booking-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .booking-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border);
+            z-index: 1;
+        }
+
+        .step {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--gray);
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .step.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .step.completed {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .booking-form {
+            display: none;
+        }
+
+        .booking-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--light);
+            position: relative;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        .form-input:hover {
+            border-color: var(--primary-light);
+        }
+
+        .form-input::placeholder {
+            color: var(--gray-light);
+            transition: var(--transition);
+        }
+
+        .form-input:focus::placeholder {
+            color: var(--gray);
+            transform: translateX(2px);
+        }
+
+        .form-input.error {
+            border-color: var(--error);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .form-group.error .form-label::after {
+            content: ' *';
+            color: var(--error);
+        }
+
+        .service-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .service-option:hover,
+        .service-option.selected {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary);
+        }
+
+        .sidebar-icon {
+            margin-right: 1rem;
+            width: 20px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dashboard-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-card:nth-child(1) { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, var(--success), var(--success-dark)); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, var(--warning), var(--warning-dark)); }
+        .stat-card:nth-child(4) { background: linear-gradient(135deg, var(--secondary), var(--secondary-dark)); }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            animation: countUp 2s ease-out;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .orders-table th,
+        .orders-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .orders-table th {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--warning);
+        }
+
+        .status-confirmed {
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--success);
+        }
+
+        .status-delivered {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hero {
+                padding: 100px 0 60px;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+                line-height: 1.2;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .hero-stats {
+                gap: 1rem;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .service-card {
+                padding: 1.5rem;
+            }
+
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-steps {
+                flex-wrap: wrap;
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stat-item {
+                margin-bottom: 1rem;
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .notification {
+                left: 10px;
+                right: 10px;
+                max-width: none;
+            }
+        }
+
+        /* Accessibility Improvements */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus States for Accessibility */
+        .btn:focus,
+        .form-input:focus,
+        .service-option:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* High Contrast Mode Support */
+        @media (prefers-contrast: high) {
+            .btn {
+                border: 2px solid currentColor;
+            }
+
+            .service-card {
+                border: 2px solid var(--dark);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Loading Skeletons */
+        .skeleton {
+            background: linear-gradient(90deg, var(--border-light) 25%, var(--light-dark) 50%, var(--border-light) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: var(--radius);
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-text:last-child {
+            width: 60%;
+        }
+
+        .skeleton-card {
+            height: 200px;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Enhanced Modal Animations */
+        .modal.show .modal-content {
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        /* Progress Bar for Steps */
+        .progress-bar {
+            position: absolute;
+            top: 25px;
+            left: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+            z-index: 3;
+        }
+
+        /* Enhanced Button Effects */
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-ripple::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-ripple:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Additional styles for missing classes */
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+
+        .recent-orders {
+            margin-top: 2rem;
+        }
+
+        .recent-orders h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.error {
+            background: var(--error);
+        }
+
+        .notification i {
+            margin-right: 0.5rem;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Glassmorphism Effects */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-dark {
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scroll Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease-out;
+        }
+
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.6s ease-out;
+        }
+
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s ease-out;
+        }
+
+        .reveal-scale.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* How It Works Section */
+        .how-it-works {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .step-card {
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .step-card:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: var(--primary);
+            opacity: 0.5;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            transition: var(--transition);
+        }
+
+        .step-card:hover .step-number {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .step-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .step-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .step-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        /* Why Choose Us Section */
+        .why-choose-us {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            background: white;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover .feature-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--dark);
+        }
+
+        .feature-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Testimonials Section */
+        .testimonials {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .testimonials::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/><circle cx="80" cy="40" r="1.5" fill="white" opacity="0.08"/><circle cx="40" cy="80" r="1" fill="white" opacity="0.06"/></svg>');
+        }
+
+        .testimonials .section-title,
+        .testimonials .section-subtitle {
+            color: white;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            color: var(--dark);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-right: 1rem;
+            font-weight: 600;
+        }
+
+        .testimonial-info h4 {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .testimonial-info .location {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .testimonial-rating {
+            color: var(--warning);
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            color: var(--gray-dark);
+            line-height: 1.6;
+        }
+
+        /* FAQ Section */
+        .faq {
+            padding: 80px 0;
+            background: var(--light);
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-list {
+            margin-top: 3rem;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-light);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .faq-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        .faq-question:hover {
+            color: var(--primary);
+        }
+
+        .faq-icon {
+            font-size: 1.2rem;
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .faq-answer p {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-brand p {
+            color: var(--gray-light);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--dark-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-column h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--gray-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            padding-left: 5px;
+        }
+
+        .footer-contact p {
+            color: var(--gray-light);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--dark-light);
+            padding-top: 2rem;
+            text-align: center;
+            color: var(--gray-light);
+        }
+
+        /* Enhanced Mobile Menu */
+        .mobile-menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .mobile-menu-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Counter Animation */
+        .counter {
+            display: inline-block;
+        }
+
+        /* Price Calculator */
+        .price-calculator {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 2px dashed var(--border);
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+
+        .price-row.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            border-top: 2px solid var(--border);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Profile Section Styles */
+        .profile-image-section {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--border);
+        }
+
+        .profile-image-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .profile-image-container:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(102, 126, 234, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        .profile-image-container:hover .profile-image-overlay {
+            opacity: 1;
+        }
+
+        .profile-image-overlay i {
+            color: white;
+            font-size: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+        }
+
+        /* Toggle Switch Styles */
+        .notification-toggles {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .toggle-item {
+            padding: 0.5rem 0;
+        }
+
+        .toggle-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .toggle-switch input:focus + .toggle-slider {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Profile Form Actions */
+        #profile-tab .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        #profile-tab .form-actions .btn {
+            min-width: 150px;
+        }
+
+        /* Responsive for new sections */
+        @media (max-width: 992px) {
+            .steps-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .step-card:nth-child(2)::after {
+                display: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+
+            .step-card::after {
+                display: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="nav-container">
+                <div class="logo">🧺 LaundryMate</div>
+                <div class="hamburger" onclick="toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="nav-links" id="navLinks">
+                    <a href="#home" class="nav-link" onclick="smoothScrollTo('home'); closeMobileMenu();">Home</a>
+                    <a href="#services" class="nav-link" onclick="smoothScrollTo('services'); closeMobileMenu();">Services</a>
+                    <a href="#booking" class="nav-link" onclick="smoothScrollTo('booking'); closeMobileMenu();">Book Now</a>
+                    <a href="#dashboard" class="nav-link" id="dashboardNavLink" onclick="smoothScrollTo('dashboard'); closeMobileMenu();" style="display: none;">Dashboard</a>
+                    <button class="btn btn-outline" onclick="showAuthModal(); closeMobileMenu();">Login</button>
+                    <button class="btn btn-primary" onclick="showAuthModal('register'); closeMobileMenu();">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content fade-in-up">
+                <h1>Professional Laundry Service at Your Doorstep</h1>
+                <p>Save 2-3 hours weekly with our on-demand pickup & delivery service. Quality laundry, ironing, and dry cleaning with real-time tracking.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="scrollToBooking()">Book Your First Order</button>
+                    <button class="btn btn-outline" onclick="showDemoModal()">Watch Demo</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Verified Partners</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">2-3hrs</span>
+                        <span class="stat-label">Time Saved Weekly</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">₹30/kg</span>
+                        <span class="stat-label">Starting Price</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">Service Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <h2 class="section-title reveal">Our Services</h2>
+            <p class="section-subtitle reveal">Choose from our comprehensive range of professional laundry services</p>
+            <div class="services-grid">
+                <div class="service-card reveal">
+                    <div class="service-icon">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <h3 class="service-title">Wash & Fold</h3>
+                    <p class="service-description">Professional washing and folding of your clothes with care and attention to detail.</p>
+                    <div class="service-price">₹30/kg</div>
+                </div>
+                <div class="service-card reveal">
+                    <div class="service-icon">
+                        <i class="fas fa-shirt"></i>
+                    </div>
+                    <h3 class="service-title">Ironing Only</h3>
+                    <p class="service-description">Expert ironing service to make your clothes look crisp and professional.</p>
+                    <div class="service-price">₹20/kg</div>
+                </div>
+                <div class="service-card reveal">
+                    <div class="service-icon">
+                        <i class="fas fa-spray-can"></i>
+                    </div>
+                    <h3 class="service-title">Dry Cleaning</h3>
+                    <p class="service-description">Specialized dry cleaning for delicate fabrics and formal wear.</p>
+                    <div class="service-price">₹50/kg</div>
+                </div>
+                <div class="service-card reveal">
+                    <div class="service-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="service-title">Express Service</h3>
+                    <p class="service-description">Same-day laundry service for when you need it urgently.</p>
+                    <div class="service-price">₹40/kg</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title reveal">How It Works</h2>
+            <p class="section-subtitle reveal">Get your laundry done in 4 simple steps</p>
+            <div class="steps-container">
+                <div class="step-card reveal">
+                    <div class="step-number">1</div>
+                    <div class="step-icon"><i class="fas fa-calendar-check"></i></div>
+                    <h3 class="step-title">Schedule</h3>
+                    <p class="step-description">Book your pickup online or through our app. Choose your preferred time slot.</p>
+                </div>
+                <div class="step-card reveal">
+                    <div class="step-number">2</div>
+                    <div class="step-icon"><i class="fas fa-truck"></i></div>
+                    <h3 class="step-title">Pickup</h3>
+                    <p class="step-description">Our partner picks up your laundry from your doorstep at the scheduled time.</p>
+                </div>
+                <div class="step-card reveal">
+                    <div class="step-number">3</div>
+                    <div class="step-icon"><i class="fas fa-soap"></i></div>
+                    <h3 class="step-title">Clean</h3>
+                    <p class="step-description">Your clothes are professionally washed, dried, and ironed with care.</p>
+                </div>
+                <div class="step-card reveal">
+                    <div class="step-number">4</div>
+                    <div class="step-icon"><i class="fas fa-home"></i></div>
+                    <h3 class="step-title">Deliver</h3>
+                    <p class="step-description">Fresh, clean clothes delivered back to your doorstep, ready to wear.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="why-choose-us" id="why-choose-us">
+        <div class="container">
+            <h2 class="section-title reveal">Why Choose Us</h2>
+            <p class="section-subtitle reveal">Experience the best laundry service in your city</p>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fas fa-award"></i></div>
+                    <h3 class="feature-title">Premium Quality</h3>
+                    <p class="feature-description">We use high-quality detergents and modern equipment for the best results.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                    <h3 class="feature-title">Time Saving</h3>
+                    <p class="feature-description">Save 2-3 hours weekly. Focus on what matters while we handle your laundry.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fas fa-tags"></i></div>
+                    <h3 class="feature-title">Affordable Pricing</h3>
+                    <p class="feature-description">Competitive rates starting at just ₹30/kg with no hidden charges.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+                    <h3 class="feature-title">Eco-Friendly</h3>
+                    <p class="feature-description">We use eco-friendly detergents and water-saving techniques.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3 class="feature-title">Safe & Secure</h3>
+                    <p class="feature-description">Your clothes are insured and handled with utmost care throughout the process.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                    <h3 class="feature-title">24/7 Support</h3>
+                    <p class="feature-description">Our customer support team is available round the clock to assist you.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <h2 class="section-title reveal">What Our Customers Say</h2>
+            <p class="section-subtitle reveal">Trusted by thousands of happy customers</p>
+            <div class="testimonials-grid">
+                <div class="testimonial-card reveal">
+                    <div class="testimonial-header">
+                        <div class="testimonial-avatar">RS</div>
+                        <div class="testimonial-info">
+                            <h4>Rahul Sharma</h4>
+                            <span class="location"><i class="fas fa-map-marker-alt"></i> Mumbai</span>
+                        </div>
+                    </div>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"Amazing service! My clothes have never looked better. The pickup and delivery are always on time. Highly recommended!"</p>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="testimonial-header">
+                        <div class="testimonial-avatar">PK</div>
+                        <div class="testimonial-info">
+                            <h4>Priya Kumar</h4>
+                            <span class="location"><i class="fas fa-map-marker-alt"></i> Delhi</span>
+                        </div>
+                    </div>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">"I save so much time every week now. The app is easy to use and the service quality is consistently excellent."</p>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="testimonial-header">
+                        <div class="testimonial-avatar">AP</div>
+                        <div class="testimonial-info">
+                            <h4>Amit Patel</h4>
+                            <span class="location"><i class="fas fa-map-marker-alt"></i> Bangalore</span>
+                        </div>
+                    </div>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="testimonial-text">"Great pricing and even better service. The express option saved me during a business trip emergency. Will definitely use again!"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq" id="faq">
+        <div class="container faq-container">
+            <h2 class="section-title reveal">Frequently Asked Questions</h2>
+            <p class="section-subtitle reveal">Find answers to common questions about our service</p>
+            <div class="faq-list">
+                <div class="faq-item reveal">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I schedule a pickup?</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>You can schedule a pickup through our website or mobile app. Simply select your preferred service, choose a time slot that works for you, and our delivery partner will arrive at your doorstep to collect your laundry.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What is the minimum order value?</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Our minimum order value is ₹150. This helps us ensure efficient pickup and delivery operations while keeping our prices affordable for everyone.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How long does the laundry service take?</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Standard service takes 24-48 hours. For urgent needs, we offer Express Service with same-day delivery. Dry cleaning may take 2-3 days depending on the fabric type.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What if my clothes are damaged?</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We take utmost care of your clothes. However, in the rare event of damage, we have an insurance policy that covers up to 10 times the service cost. Please report any issues within 24 hours of delivery.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Do you offer subscription plans?</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes! We offer weekly and monthly subscription plans that can save you up to 30% on your laundry costs. Subscribers also get priority scheduling and free express delivery.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What payment methods do you accept?</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We accept UPI, credit/debit cards, net banking, and cash on delivery. You can also use your LaundryMate wallet for faster checkout and earn loyalty points on every order.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section class="booking-section" id="booking">
+        <div class="container">
+            <div class="booking-container">
+                <h2 class="section-title">Book Your Laundry Service</h2>
+                <p class="section-subtitle">Simple 4-step booking process with instant pricing</p>
+
+                <div class="booking-card">
+                    <div class="booking-steps">
+                        <div class="step active" data-step="1">1</div>
+                        <div class="step" data-step="2">2</div>
+                        <div class="step" data-step="3">3</div>
+                        <div class="step" data-step="4">4</div>
+                    </div>
+
+                    <!-- Step 1: Service Selection -->
+                    <form class="booking-form active" id="step1">
+                        <h3>Select Service Type</h3>
+                        <div class="service-options">
+                            <div class="service-option" data-service="wash_fold">
+                                <i class="fas fa-tshirt"></i>
+                                <div>Wash & Fold</div>
+                                <small>₹30/kg</small>
+                            </div>
+                            <div class="service-option" data-service="ironing">
+                                <i class="fas fa-shirt"></i>
+                                <div>Ironing Only</div>
+                                <small>₹20/kg</small>
+                            </div>
+                            <div class="service-option" data-service="dry_clean">
+                                <i class="fas fa-spray-can"></i>
+                                <div>Dry Cleaning</div>
+                                <small>₹50/kg</small>
+                            </div>
+                            <div class="service-option" data-service="express">
+                                <i class="fas fa-clock"></i>
+                                <div>Express Service</div>
+                                <small>₹40/kg</small>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <div></div>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next</button>
+                        </div>
+                    </form>
+
+                    <!-- Step 2: Item Details -->
+                    <form class="booking-form" id="step2">
+                        <h3>Add Your Items</h3>
+                        <div class="form-group">
+                            <label class="form-label">Weight (kg)</label>
+                            <input type="number" class="form-input" id="weight" min="0.1" step="0.1" placeholder="Enter weight in kg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Special Instructions</label>
+                            <textarea class="form-input" id="instructions" rows="3" placeholder="Any special care instructions..."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="prevStep(1)">Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next</button>
+                        </div>
+                    </form>
+
+                    <!-- Step 3: Address & Schedule -->
+                    <form class="booking-form" id="step3">
+                        <h3>Pickup & Delivery Details</h3>
+                        <div class="form-group">
+                            <label class="form-label">Pickup Address</label>
+                            <input type="text" class="form-input" id="pickupAddress" placeholder="Enter pickup address">
+                            <input type="text" class="form-input" id="pickupPincode" placeholder="Pincode" style="margin-top: 0.5rem;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Delivery Address</label>
+                            <input type="text" class="form-input" id="deliveryAddress" placeholder="Enter delivery address">
+                            <input type="text" class="form-input" id="deliveryPincode" placeholder="Pincode" style="margin-top: 0.5rem;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pickup Date & Time</label>
+                            <input type="datetime-local" class="form-input" id="pickupDateTime">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Delivery Date & Time</label>
+                            <input type="datetime-local" class="form-input" id="deliveryDateTime">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="prevStep(2)">Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(4)">Next</button>
+                        </div>
+                    </form>
+
+                    <!-- Step 4: Payment -->
+                    <form class="booking-form" id="step4">
+                        <h3>Review & Payment</h3>
+                        <div id="orderSummary">
+                            <div class="summary-item">
+                                <span>Service:</span>
+                                <span id="summaryService">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Weight:</span>
+                                <span id="summaryWeight">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Base Price:</span>
+                                <span id="summaryBasePrice">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Delivery Fee:</span>
+                                <span id="summaryDeliveryFee">₹40</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Tax (18%):</span>
+                                <span id="summaryTax">-</span>
+                            </div>
+                            <div class="summary-total">
+                                <span>Total:</span>
+                                <span id="summaryTotal">-</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Method</label>
+                            <select class="form-input" id="paymentMethod">
+                                <option value="upi">UPI</option>
+                                <option value="cash">Cash on Delivery</option>
+                                <option value="wallet">Wallet</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="prevStep(3)">Back</button>
+                            <button type="button" class="btn btn-primary" onclick="submitOrder()">Place Order</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard" id="dashboard" style="display: none;">
+        <div class="container">
+            <div class="dashboard-container">
+                <aside class="sidebar">
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link active" onclick="showDashboardTab('overview')">
+                                <i class="fas fa-chart-line sidebar-icon"></i>
+                                Overview
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" onclick="showDashboardTab('orders')">
+                                <i class="fas fa-shopping-cart sidebar-icon"></i>
+                                My Orders
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" onclick="showDashboardTab('profile')">
+                                <i class="fas fa-user sidebar-icon"></i>
+                                Profile
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" onclick="showDashboardTab('addresses')">
+                                <i class="fas fa-map-marker-alt sidebar-icon"></i>
+                                Addresses
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a href="#" class="sidebar-link" onclick="logout()">
+                                <i class="fas fa-sign-out-alt sidebar-icon"></i>
+                                Logout
+                            </a>
+                        </li>
+                    </ul>
+                </aside>
+
+                <main class="main-content">
+                    <!-- Overview Tab -->
+                    <div id="overview-tab" class="dashboard-tab active">
+                        <div class="dashboard-header">
+                            <h2 class="dashboard-title">Dashboard Overview</h2>
+                            <button class="btn btn-primary" onclick="scrollToBooking()">New Order</button>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-value" id="totalOrders">0</span>
+                                <span class="stat-label">Total Orders</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="activeOrders">0</span>
+                                <span class="stat-label">Active Orders</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="loyaltyPoints">0</span>
+                                <span class="stat-label">Loyalty Points</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="totalSpent">₹0</span>
+                                <span class="stat-label">Total Spent</span>
+                            </div>
+                        </div>
+
+                        <div class="recent-orders">
+                            <h3>Recent Orders</h3>
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersTable">
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; padding: 2rem;">No orders yet. <a href="#" onclick="scrollToBooking()">Create your first order</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div id="orders-tab" class="dashboard-tab">
+                        <div class="dashboard-header">
+                            <h2 class="dashboard-title">My Orders</h2>
+                            <div>
+                                <select class="form-input" style="width: auto; margin-right: 1rem;" onchange="filterOrders(this.value)">
+                                    <option value="">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="confirmed">Confirmed</option>
+                                    <option value="picked_up">Picked Up</option>
+                                    <option value="washing">Washing</option>
+                                    <option value="ironing">Ironing</option>
+                                    <option value="ready">Ready</option>
+                                    <option value="out_for_delivery">Out for Delivery</option>
+                                    <option value="delivered">Delivered</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="scrollToBooking()">New Order</button>
+                            </div>
+                        </div>
+
+                        <table class="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Service</th>
+                                    <th>Status</th>
+                                    <th>Pickup</th>
+                                    <th>Delivery</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 2rem;">Loading orders...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Profile Tab -->
+                    <div id="profile-tab" class="dashboard-tab">
+                        <div class="dashboard-header">
+                            <h2 class="dashboard-title">Profile Settings</h2>
+                        </div>
+
+                        <form id="profileForm">
+                            <!-- Profile Image Section -->
+                            <div class="profile-image-section">
+                                <div class="profile-image-container">
+                                    <img id="profileImagePreview" src="" alt="Profile" class="profile-image">
+                                    <div class="profile-image-overlay">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Profile Image URL</label>
+                                    <input type="url" class="form-input" id="profileImage" placeholder="https://example.com/image.jpg">
+                                </div>
+                            </div>
+
+                            <!-- Basic Information -->
+                            <div class="form-section">
+                                <h3 class="form-section-title">Basic Information</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Name</label>
+                                    <input type="text" class="form-input" id="profileName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-input" id="profileEmail" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Phone</label>
+                                    <input type="tel" class="form-input" id="profilePhone" required>
+                                </div>
+                            </div>
+
+                            <!-- Preferences -->
+                            <div class="form-section">
+                                <h3 class="form-section-title">Preferences</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Preferred Pickup Time</label>
+                                    <select class="form-input" id="preferredPickupTime">
+                                        <option value="any">Any Time</option>
+                                        <option value="morning">Morning (8AM - 12PM)</option>
+                                        <option value="afternoon">Afternoon (12PM - 4PM)</option>
+                                        <option value="evening">Evening (4PM - 8PM)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Special Instructions</label>
+                                    <textarea class="form-input" id="specialInstructions" rows="3" placeholder="Any special care instructions for your laundry..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Notification Settings -->
+                            <div class="form-section">
+                                <h3 class="form-section-title">Notification Settings</h3>
+                                <div class="notification-toggles">
+                                    <div class="toggle-item">
+                                        <label class="toggle-label">
+                                            <span>Email Notifications</span>
+                                            <div class="toggle-switch">
+                                                <input type="checkbox" id="notifyEmail" checked>
+                                                <span class="toggle-slider"></span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-item">
+                                        <label class="toggle-label">
+                                            <span>SMS Notifications</span>
+                                            <div class="toggle-switch">
+                                                <input type="checkbox" id="notifySMS" checked>
+                                                <span class="toggle-slider"></span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-item">
+                                        <label class="toggle-label">
+                                            <span>Push Notifications</span>
+                                            <div class="toggle-switch">
+                                                <input type="checkbox" id="notifyPush" checked>
+                                                <span class="toggle-slider"></span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="updateProfileBtn">Update Profile</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Addresses Tab -->
+                    <div id="addresses-tab" class="dashboard-tab">
+                        <div class="dashboard-header">
+                            <h2 class="dashboard-title">Saved Addresses</h2>
+                            <button class="btn btn-primary" onclick="showAddressModal()">Add Address</button>
+                        </div>
+
+                        <div id="addressesList">
+                            <p style="text-align: center; padding: 2rem;">No addresses saved yet.</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="closeMobileMenu()"></div>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="authModalTitle">Login</h3>
+                <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+            </div>
+            <form id="authForm">
+                <div id="registerFields" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-input" id="registerName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="authEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="authPassword" required>
+                </div>
+                <div id="confirmPasswordField" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-input" id="confirmPassword" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="authSubmitBtn">Login</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    <a href="#" onclick="toggleAuthMode()" id="authToggleLink">Don't have an account? Sign up</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Address Modal -->
+    <div class="modal" id="addressModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Address</h3>
+                <button class="modal-close" onclick="closeAddressModal()">&times;</button>
+            </div>
+            <form id="addressForm">
+                <div class="form-group">
+                    <label class="form-label">Address Type</label>
+                    <select class="form-input" id="addressType" required>
+                        <option value="home">Home</option>
+                        <option value="office">Office</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Street Address</label>
+                    <input type="text" class="form-input" id="addressStreet" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">City</label>
+                    <input type="text" class="form-input" id="addressCity" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">State</label>
+                    <input type="text" class="form-input" id="addressState" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pincode</label>
+                    <input type="text" class="form-input" id="addressPincode" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Address</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Demo Modal -->
+    <div class="modal" id="demoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Service Demo</h3>
+                <button class="modal-close" onclick="closeDemoModal()">&times;</button>
+            </div>
+            <div style="text-align: center;">
+                <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 15px; padding: 3rem; margin-bottom: 1.5rem;">
+                    <i class="fas fa-play-circle" style="font-size: 4rem; color: white;"></i>
+                </div>
+                <h4 style="margin-bottom: 1rem; color: var(--dark);">Coming Soon!</h4>
+                <p style="margin-bottom: 1.5rem; color: var(--gray);">Our service demo video is currently being prepared. In the meantime, experience our seamless laundry service through our easy booking process.</p>
+                <button class="btn btn-primary" onclick="closeDemoModal(); scrollToBooking();">Try Our Service Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>🧺 LaundryMate</h3>
+                    <p>Professional laundry service at your doorstep. Save time and enjoy fresh, clean clothes with our convenient pickup and delivery service.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#testimonials">Testimonials</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="#services">Wash & Fold</a></li>
+                        <li><a href="#services">Ironing</a></li>
+                        <li><a href="#services">Dry Cleaning</a></li>
+                        <li><a href="#services">Express Service</a></li>
+                        <li><a href="#services">Stain Removal</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Contact Us</h4>
+                    <div class="footer-contact">
+                        <p><i class="fas fa-phone"></i> +91 1800-123-4567</p>
+                        <p><i class="fas fa-envelope"></i> support@laundrymate.com</p>
+                        <p><i class="fas fa-map-marker-alt"></i> 123 Laundry Street, Mumbai, India</p>
+                        <p><i class="fas fa-clock"></i> 24/7 Customer Support</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 LaundryMate. All rights reserved. | <a href="#" style="color: var(--gray-light);">Privacy Policy</a> | <a href="#" style="color: var(--gray-light);">Terms of Service</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let currentStep = 1;
+        let selectedService = null;
+        let orderData = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            updateNavbar();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Service selection
+            document.querySelectorAll('.service-option').forEach(option => {
+                option.addEventListener('click', selectService);
+            });
+
+            // Form submissions
+            document.getElementById('authForm').addEventListener('submit', handleAuth);
+            document.getElementById('profileForm').addEventListener('submit', updateProfile);
+            document.getElementById('addressForm').addEventListener('submit', saveAddress);
+
+            // Navbar scroll effect
+            window.addEventListener('scroll', updateNavbar);
+        }
+
+        // Navbar scroll effect
+        function updateNavbar() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        }
+
+        // Service selection
+        function selectService(e) {
+            document.querySelectorAll('.service-option').forEach(opt => opt.classList.remove('selected'));
+            e.currentTarget.classList.add('selected');
+            selectedService = e.currentTarget.dataset.service;
+        }
+
+        // Booking flow
+        function nextStep(step) {
+            if (step === 2 && !selectedService) {
+                alert('Please select a service first.');
+                return;
+            }
+
+            if (step === 3) {
+                const weight = document.getElementById('weight').value;
+                if (!weight || weight < 0.1) {
+                    alert('Please enter a valid weight.');
+                    return;
+                }
+            }
+
+            if (step === 4) {
+                updateOrderSummary();
+            }
+
+            showStep(step);
+        }
+
+        function prevStep(step) {
+            showStep(step);
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.booking-form').forEach(form => form.classList.remove('active'));
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active', 'completed'));
+
+            document.getElementById(`step${step}`).classList.add('active');
+
+            for (let i = 1; i <= step; i++) {
+                const stepEl = document.querySelector(`.step[data-step="${i}"]`);
+                if (i < step) {
+                    stepEl.classList.add('completed');
+                } else {
+                    stepEl.classList.add('active');
+                }
+            }
+
+            // Animate progress bar
+            const progressBar = document.querySelector('.progress-bar');
+            if (progressBar) {
+                const progress = ((step - 1) / 3) * 100; // 4 steps total, so max progress is 75%
+                progressBar.style.width = `${progress}%`;
+            }
+
+            currentStep = step;
+        }
+
+        function updateOrderSummary() {
+            const servicePrices = {
+                wash_fold: 30,
+                ironing: 20,
+                dry_clean: 50,
+                express: 40
+            };
+
+            const serviceNames = {
+                wash_fold: 'Wash & Fold',
+                ironing: 'Ironing Only',
+                dry_clean: 'Dry Cleaning',
+                express: 'Express Service'
+            };
+
+            const weight = parseFloat(document.getElementById('weight').value);
+            const basePrice = servicePrices[selectedService] * weight;
+            const deliveryFee = 40;
+            const tax = (basePrice + deliveryFee) * 0.18;
+            const total = basePrice + deliveryFee + tax;
+
+            document.getElementById('summaryService').textContent = serviceNames[selectedService];
+            document.getElementById('summaryWeight').textContent = `${weight} kg`;
+            document.getElementById('summaryBasePrice').textContent = `₹${basePrice.toFixed(2)}`;
+            document.getElementById('summaryTax').textContent = `₹${tax.toFixed(2)}`;
+            document.getElementById('summaryTotal').textContent = `₹${total.toFixed(2)}`;
+        }
+
+        function submitOrder() {
+            const submitBtn = document.querySelector('#step4 .btn-primary');
+            const originalText = showLoading(submitBtn);
+
+            // Collect order data
+            orderData = {
+                service: selectedService,
+                weight: document.getElementById('weight').value,
+                instructions: document.getElementById('instructions').value,
+                pickupAddress: document.getElementById('pickupAddress').value,
+                pickupPincode: document.getElementById('pickupPincode').value,
+                deliveryAddress: document.getElementById('deliveryAddress').value,
+                deliveryPincode: document.getElementById('deliveryPincode').value,
+                pickupDateTime: document.getElementById('pickupDateTime').value,
+                deliveryDateTime: document.getElementById('deliveryDateTime').value,
+                paymentMethod: document.getElementById('paymentMethod').value
+            };
+
+            // Enhanced validation
+            if (!orderData.pickupAddress || !orderData.deliveryAddress || !orderData.pickupDateTime || !orderData.deliveryDateTime) {
+                hideLoading(submitBtn, originalText);
+                showError('Please fill in all required fields.');
+                return;
+            }
+
+            if (!/^\d{6}$/.test(orderData.pickupPincode) || !/^\d{6}$/.test(orderData.deliveryPincode)) {
+                hideLoading(submitBtn, originalText);
+                showError('Please enter valid 6-digit pincodes.');
+                return;
+            }
+
+            const pickupDate = new Date(orderData.pickupDateTime);
+            const deliveryDate = new Date(orderData.deliveryDateTime);
+            const now = new Date();
+
+            if (pickupDate <= now) {
+                hideLoading(submitBtn, originalText);
+                showError('Pickup time must be in the future.');
+                return;
+            }
+
+            if (deliveryDate <= pickupDate) {
+                hideLoading(submitBtn, originalText);
+                showError('Delivery time must be after pickup time.');
+                return;
+            }
+
+            // Simulate order submission
+            setTimeout(() => {
+                hideLoading(submitBtn, originalText);
+                showSuccess('Order placed successfully! You will receive a confirmation email shortly.');
+                resetBookingForm();
+            }, 2000);
+        }
+
+        function resetBookingForm() {
+            document.querySelectorAll('.booking-form input, .booking-form textarea, .booking-form select').forEach(input => {
+                input.value = '';
+            });
+            document.querySelectorAll('.service-option').forEach(opt => opt.classList.remove('selected'));
+            selectedService = null;
+            showStep(1);
+        }
+
+        // Auth modal
+        function showAuthModal(mode = 'login') {
+            const modal = document.getElementById('authModal');
+            const title = document.getElementById('authModalTitle');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const registerFields = document.getElementById('registerFields');
+            const confirmPasswordField = document.getElementById('confirmPasswordField');
+            const toggleLink = document.getElementById('authToggleLink');
+
+            if (mode === 'register') {
+                title.textContent = 'Sign Up';
+                submitBtn.textContent = 'Sign Up';
+                registerFields.style.display = 'block';
+                confirmPasswordField.style.display = 'block';
+                toggleLink.textContent = 'Already have an account? Login';
+            } else {
+                title.textContent = 'Login';
+                submitBtn.textContent = 'Login';
+                registerFields.style.display = 'none';
+                confirmPasswordField.style.display = 'none';
+                toggleLink.textContent = "Don't have an account? Sign up";
+            }
+
+            modal.classList.add('show');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('show');
+        }
+
+        function toggleAuthMode() {
+            const title = document.getElementById('authModalTitle').textContent;
+            if (title === 'Login') {
+                showAuthModal('register');
+            } else {
+                showAuthModal('login');
+            }
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('registerName')?.value;
+            const confirmPassword = document.getElementById('confirmPassword')?.value;
+
+            if (!email || !password) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            if (document.getElementById('authModalTitle').textContent === 'Sign Up') {
+                if (!name) {
+                    alert('Please enter your name.');
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match.');
+                    return;
+                }
+                // Simulate registration
+                alert('Account created successfully! Please login.');
+                showAuthModal('login');
+            } else {
+                // Simulate login
+                alert('Login successful!');
+                closeAuthModal();
+                showDashboard();
+            }
+        }
+
+        // Dashboard
+        function showDashboard() {
+            document.getElementById('dashboard').style.display = 'block';
+            document.querySelector('body').scrollIntoView({ behavior: 'smooth' });
+            loadDashboardData();
+        }
+
+        function showDashboardTab(tab) {
+            document.querySelectorAll('.dashboard-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            document.querySelector(`[onclick="showDashboardTab('${tab}')"]`).classList.add('active');
+        }
+
+        function loadDashboardData() {
+            // Simulate loading dashboard data
+            document.getElementById('totalOrders').textContent = '5';
+            document.getElementById('activeOrders').textContent = '2';
+            document.getElementById('loyaltyPoints').textContent = '150';
+            document.getElementById('totalSpent').textContent = '₹1,250';
+        }
+
+        function logout() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('dashboardNavLink').style.display = 'none';
+            showSuccess('Logged out successfully!');
+        }
+
+        // Profile
+        let currentUser = null;
+
+        async function loadProfile() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+
+                const response = await fetch(`${API_BASE_URL}/auth/profile`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    populateProfileForm(data.user);
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        function populateProfileForm(user) {
+            document.getElementById('profileName').value = user.name || '';
+            document.getElementById('profileEmail').value = user.email || '';
+            document.getElementById('profilePhone').value = user.phone || '';
+            document.getElementById('profileImage').value = user.profileImage || '';
+            
+            // Update profile image preview
+            const profileImagePreview = document.getElementById('profileImagePreview');
+            if (user.profileImage) {
+                profileImagePreview.src = user.profileImage;
+            } else {
+                profileImagePreview.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=667eea&color=fff&size=128`;
+            }
+
+            // Populate preferences
+            if (user.preferences) {
+                document.getElementById('preferredPickupTime').value = user.preferences.preferredPickupTime || 'any';
+                document.getElementById('specialInstructions').value = user.preferences.specialInstructions || '';
+                
+                // Populate notification settings
+                if (user.preferences.notificationSettings) {
+                    document.getElementById('notifyEmail').checked = user.preferences.notificationSettings.email !== false;
+                    document.getElementById('notifySMS').checked = user.preferences.notificationSettings.sms !== false;
+                    document.getElementById('notifyPush').checked = user.preferences.notificationSettings.push !== false;
+                }
+            }
+        }
+
+        // Update profile image preview when URL changes
+        document.getElementById('profileImage')?.addEventListener('input', function(e) {
+            const url = e.target.value;
+            const preview = document.getElementById('profileImagePreview');
+            if (url) {
+                preview.src = url;
+            } else if (currentUser) {
+                preview.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=667eea&color=fff&size=128`;
+            }
+        });
+
+        async function updateProfile(e) {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showError('Please login first.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('updateProfileBtn');
+            const originalText = showLoading(submitBtn);
+
+            const profileData = {
+                name: document.getElementById('profileName').value,
+                phone: document.getElementById('profilePhone').value,
+                profileImage: document.getElementById('profileImage').value,
+                preferences: {
+                    preferredPickupTime: document.getElementById('preferredPickupTime').value,
+                    specialInstructions: document.getElementById('specialInstructions').value,
+                    notificationSettings: {
+                        email: document.getElementById('notifyEmail').checked,
+                        sms: document.getElementById('notifySMS').checked,
+                        push: document.getElementById('notifyPush').checked
+                    }
+                }
+            };
+
+            // Validation
+            if (!profileData.name || !profileData.phone) {
+                hideLoading(submitBtn, originalText);
+                showError('Please fill in all required fields.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = data.user;
+                    populateProfileForm(data.user);
+                    showSuccess('Profile updated successfully!');
+                } else {
+                    showError(data.error || data.errors?.[0]?.msg || 'Failed to update profile.');
+                }
+            } catch (error) {
+                console.error('Update profile error:', error);
+                showError('Network error. Please try again.');
+            } finally {
+                hideLoading(submitBtn, originalText);
+            }
+        }
+
+        // Load profile when profile tab is shown
+        const originalShowDashboardTab = showDashboardTab;
+        showDashboardTab = function(tab) {
+            originalShowDashboardTab(tab);
+            if (tab === 'profile') {
+                loadProfile();
+            }
+        };
+
+        // Addresses
+        function showAddressModal() {
+            document.getElementById('addressModal').classList.add('show');
+        }
+
+        function closeAddressModal() {
+            document.getElementById('addressModal').classList.remove('show');
+        }
+
+        function saveAddress(e) {
+            e.preventDefault();
+            const type = document.getElementById('addressType').value;
+            const street = document.getElementById('addressStreet').value;
+            const city = document.getElementById('addressCity').value;
+            const state = document.getElementById('addressState').value;
+            const pincode = document.getElementById('addressPincode').value;
+
+            if (!street || !city || !state || !pincode) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            alert('Address saved successfully!');
+            closeAddressModal();
+            e.target.reset();
+        }
+
+        // Demo modal
+        function showDemoModal() {
+            document.getElementById('demoModal').classList.add('show');
+        }
+
+        function closeDemoModal() {
+            document.getElementById('demoModal').classList.remove('show');
+        }
+
+        // Utility functions
+        function scrollToBooking() {
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function smoothScrollTo(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const hamburger = document.querySelector('.hamburger');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            navLinks.classList.toggle('mobile-menu');
+            hamburger.classList.toggle('active');
+            if (overlay) overlay.classList.toggle('show');
+        }
+
+        function closeMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const hamburger = document.querySelector('.hamburger');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            navLinks.classList.remove('mobile-menu');
+            hamburger.classList.remove('active');
+            if (overlay) overlay.classList.remove('show');
+        }
+
+        function showLoading(button) {
+            const originalText = button.textContent;
+            button.innerHTML = '<span class="loading"></span> Processing...';
+            button.disabled = true;
+            return originalText;
+        }
+
+        function hideLoading(button, originalText) {
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+
+        function showSuccess(message) {
+            // Create success notification
+            const notification = document.createElement('div');
+            notification.className = 'notification success';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                ${message}
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showError(message) {
+            // Create error notification
+            const notification = document.createElement('div');
+            notification.className = 'notification error';
+            notification.innerHTML = `
+                <i class="fas fa-exclamation-circle"></i>
+                ${message}
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function filterOrders(status) {
+            // Simulate filtering orders
+            console.log('Filtering orders by status:', status);
+        }
+
+        // FAQ Toggle
+        function toggleFaq(element) {
+            const faqItem = element.parentElement;
+            const isActive = faqItem.classList.contains('active');
+            
+            // Close all FAQ items
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Open clicked item if it wasn't active
+            if (!isActive) {
+                faqItem.classList.add('active');
+            }
+        }
+
+        // Scroll Animation Observer
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        
+                        // Animate counters if present
+                        const counters = entry.target.querySelectorAll('.counter');
+                        counters.forEach(counter => {
+                            animateCounter(counter);
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Counter Animation
+        function animateCounter(element) {
+            const target = parseInt(element.textContent);
+            if (isNaN(target)) return;
+            
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 30);
+        }
+
+        // Real-time Price Calculator
+        function initPriceCalculator() {
+            const weightInput = document.getElementById('weight');
+            if (weightInput) {
+                weightInput.addEventListener('input', updatePricePreview);
+            }
+        }
+
+        function updatePricePreview() {
+            const weight = parseFloat(document.getElementById('weight').value) || 0;
+            const servicePrices = {
+                wash_fold: 30,
+                ironing: 20,
+                dry_clean: 50,
+                express: 40
+            };
+            
+            if (selectedService && weight > 0) {
+                const basePrice = servicePrices[selectedService] * weight;
+                // Could show real-time preview here
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            updateNavbar();
+            initScrollAnimations();
+            initPriceCalculator();
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

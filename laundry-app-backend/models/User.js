@@ -121,22 +121,33 @@ const userSchema = new mongoose.Schema({
   lastLogin: {
     type: Date,
     default: null
+  },
+  // OTP fields for phone authentication
+  otp: {
+    code: {
+      type: String,
+      default: null,
+      select: false
+    },
+    expiresAt: {
+      type: Date,
+      default: null
+    },
+    attempts: {
+      type: Number,
+      default: 0
+    }
   }
 }, {
   timestamps: true
 });
 
 // Hash password before saving
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function() {
+  if (!this.isModified('password')) return;
   
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Compare password method
@@ -155,9 +166,6 @@ userSchema.methods.generateReferralCode = function() {
 };
 
 // Index for efficient queries
-userSchema.index({ email: 1 });
-userSchema.index({ phone: 1 });
-userSchema.index({ referralCode: 1 });
+// Note: email, phone, and referralCode are already indexed due to unique: true
 
 module.exports = mongoose.model('User', userSchema);
-
